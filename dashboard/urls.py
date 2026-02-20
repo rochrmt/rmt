@@ -99,6 +99,23 @@ urlpatterns = [
     path('brands/<int:brand_id>/delete/', views.delete_brand, name='delete_brand'),
     path('brands/<int:brand_id>/toggle/', views.toggle_brand_status, name='toggle_brand_status'),
     
+    # Gestion des actualités (News)
+    path('news/', views.news_manager, name='news_manager'),
+    path('news/add/', views.add_news, name='add_news'),
+    path('news/<int:news_id>/edit/', views.edit_news, name='edit_news'),
+    path('news/<int:news_id>/delete/', views.delete_news, name='delete_news'),
+    path('news/<int:news_id>/toggle/', views.toggle_news_status, name='toggle_news_status'),
+    
+    # Gestion des produits et catégories
+    path('products/', views.product_manager, name='product_manager'),
+    path('products/add/', views.add_product, name='add_product'),
+    path('products/<int:product_id>/edit/', views.edit_product, name='edit_product'),
+    path('products/<int:product_id>/delete/', views.delete_product, name='delete_product'),
+    path('products/<int:product_id>/toggle/', views.toggle_product_status, name='toggle_product_status'),
+    path('categories/add/', views.add_category, name='add_category'),
+    path('categories/<int:category_id>/edit/', views.edit_category, name='edit_category'),
+    path('categories/<int:category_id>/delete/', views.delete_category, name='delete_category'),
+    
     # Gestionnaire de fichiers
     path('files/', views.file_manager, name='file_manager'),
     path('files/upload/', views.upload_file, name='upload_file'),

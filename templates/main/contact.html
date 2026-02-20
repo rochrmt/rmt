@@ -60,7 +60,7 @@
                         </div>
                         <div class="contact-details">
                             <h6 class="text-dark">Téléphone</h6>
-                            <p class="text-dark">+236 72 77 08 08</p>
+                            <p class="text-dark">{{ site_config.telephone }}</p>
                         </div>
                     </div>
 
@@ -70,7 +70,7 @@
                         </div>
                         <div class="contact-details">
                             <h6 class="text-dark">Email</h6>
-                            <p class="text-dark">info@global-it.ca</p>
+                            <p class="text-dark">{{ site_config.email }}</p>
                         </div>
                     </div>
 
@@ -130,11 +130,11 @@
                     Appelez-nous maintenant ou envoyez-nous un email. Nous vous répondrons dans les plus brefs délais.
                 </p>
                 <div class="d-flex justify-content-center gap-3">
-                    <a href="tel:+23672770808" class="btn btn-light-custom btn-lg">
-                        <i class="fas fa-phone me-2"></i>+236 72 77 08 08
+                    <a href="tel:{{ site_config.telephone }}" class="btn btn-light-custom btn-lg">
+                        <i class="fas fa-phone me-2"></i>{{ site_config.telephone }}
                     </a>
-                    <a href="mailto:contact@globaltit.com" class="btn btn-outline-light btn-lg">
-                        <i class="fas fa-envelope me-2"></i>info@global-it.ca
+                    <a href="mailto:{{ site_config.email }}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-envelope me-2"></i>{{ site_config.email }}
                     </a>
                 </div>
             </div>

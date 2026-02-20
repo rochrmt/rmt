@@ -100,20 +100,20 @@ class SiteConfiguration(models.Model):
     
     # Hero Section
     hero_titre = models.CharField(max_length=200, default="Transformez votre entreprise avec nos solutions IT")
-    hero_sous_titre = models.TextField(max_length=500, default="GLOBALT-IT vous accompagne dans votre transformation digitale")
+    hero_sous_titre = models.TextField(max_length=500, default="GLOBAL-IT vous accompagne dans votre transformation digitale")
     hero_image = models.ImageField(upload_to='config/', blank=True, null=True, 
                                  validators=[FileExtensionValidator(['jpg', 'jpeg', 'png', 'webp'])])
     
     # Section À propos
     about_titre = models.CharField(max_length=200, default="Notre mission")
     about_description = models.TextField(max_length=1000, 
-                                       default="Chez GLOBALT-IT, nous croyons que la technologie est un levier puissant pour transformer les entreprises.")
+                                       default="Chez GLOBAL-IT, nous croyons que la technologie est un levier puissant pour transformer les entreprises.")
     about_image = models.ImageField(upload_to='config/', blank=True, null=True,
                                   validators=[FileExtensionValidator(['jpg', 'jpeg', 'png', 'webp'])])
     
     # Contact
     telephone = models.CharField(max_length=20, default="+33 1 23 45 67 89")
-    email = models.EmailField(default="contact@globalt-it.fr")
+    email = models.EmailField(default="contact@GLOBAL-IT.fr")
     adresse = models.TextField(default="123 Rue de l'Innovation\n75000 Paris\nFrance")
     
     # Réseaux sociaux
@@ -123,9 +123,9 @@ class SiteConfiguration(models.Model):
     instagram_url = models.URLField(blank=True)
     
     # SEO
-    meta_title = models.CharField(max_length=60, default="GLOBALT-IT - Services Informatiques & Formations")
+    meta_title = models.CharField(max_length=60, default="GLOBAL-IT - Services Informatiques & Formations")
     meta_description = models.TextField(max_length=160, 
-                                       default="GLOBALT-IT : Services informatiques sur-mesure et formations professionnelles pour transformer votre entreprise.")
+                                       default="GLOBAL-IT : Services informatiques sur-mesure et formations professionnelles pour transformer votre entreprise.")
     
     # Configuration active
     active = models.BooleanField(default=True)
@@ -284,8 +284,8 @@ class OffreEmploi(models.Model):
     missions = models.TextField(verbose_name="Missions principales")
     profil_recherche = models.TextField(verbose_name="Profil recherché")
     experience_min = models.CharField(max_length=100, blank=True, verbose_name="Expérience minimale", help_text="Ex: 2 ans, Débutant accepté")
-    salaire_min = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True, verbose_name="Salaire minimum (€)")
-    salaire_max = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True, verbose_name="Salaire maximum (€)")
+    salaire_min = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True, verbose_name="Salaire minimum (FCFA)")
+    salaire_max = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True, verbose_name="Salaire maximum (FCFA)")
     date_debut = models.DateField(blank=True, null=True, verbose_name="Date de début souhaitée")
     date_limite = models.DateField(blank=True, null=True, verbose_name="Date limite de candidature")
     avantages = models.TextField(blank=True, verbose_name="Avantages", help_text="Tickets restaurant, télétravail, etc.")
@@ -347,6 +347,117 @@ class Candidature(models.Model):
         """Retourne le nom du fichier CV"""
         import os
         return os.path.basename(self.cv.name) if self.cv else ''
+
+
+class News(models.Model):
+    """Actualités pour la section News de la page d'accueil"""
+    
+    titre = models.CharField(max_length=200, help_text="Titre de l'actualité")
+    description = models.TextField(help_text="Description détaillée de l'actualité")
+    description_courte = models.CharField(max_length=200, help_text="Résumé court de l'actualité")
+    image = models.ImageField(upload_to='news/', 
+                             validators=[FileExtensionValidator(['jpg', 'jpeg', 'png', 'webp'])],
+                             blank=True, null=True,
+                             help_text="Image illustrant l'actualité")
+    date_publication = models.DateTimeField(default=timezone.now, help_text="Date de publication")
+    ordre = models.IntegerField(default=0, help_text="Ordre d'affichage")
+    est_actif = models.BooleanField(default=True, help_text="Afficher cette actualité")
+    date_creation = models.DateTimeField(auto_now_add=True)
+    date_modification = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        ordering = ['-date_publication', 'ordre']
+        verbose_name = 'Actualité'
+        verbose_name_plural = 'Actualités'
+    
+    def __str__(self):
+        return self.titre
+
+
+class Category(models.Model):
+    """Catégories de produits pour la boutique"""
+    
+    nom = models.CharField(max_length=100, help_text="Nom de la catégorie")
+    description = models.TextField(blank=True, help_text="Description de la catégorie")
+    image = models.ImageField(upload_to='categories/', 
+                             validators=[FileExtensionValidator(['jpg', 'jpeg', 'png', 'webp'])],
+                             blank=True, null=True,
+                             help_text="Image représentant la catégorie")
+    ordre = models.IntegerField(default=0, help_text="Ordre d'affichage")
+    est_actif = models.BooleanField(default=True, help_text="Afficher cette catégorie")
+    date_creation = models.DateTimeField(auto_now_add=True)
+    date_modification = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        ordering = ['ordre', 'nom']
+        verbose_name = 'Catégorie'
+        verbose_name_plural = 'Catégories'
+    
+    def __str__(self):
+        return self.nom
+
+
+class Product(models.Model):
+    """Produits pour la boutique"""
+    
+    nom = models.CharField(max_length=200, help_text="Nom du produit")
+    description = models.TextField(help_text="Description détaillée du produit")
+    description_courte = models.CharField(max_length=200, help_text="Résumé court du produit")
+    prix = models.DecimalField(max_digits=10, decimal_places=2, help_text="Prix du produit")
+    image_principale = models.ImageField(upload_to='products/', 
+                                        validators=[FileExtensionValidator(['jpg', 'jpeg', 'png', 'webp'])],
+                                        help_text="Image principale du produit")
+    images_supplementaires = models.ManyToManyField('ProductImage', blank=True, related_name='products')
+    categorie = models.ForeignKey(Category, on_delete=models.CASCADE, related_name='products')
+    stock = models.IntegerField(default=0, help_text="Quantité en stock")
+    reference = models.CharField(max_length=50, unique=True, blank=True, null=True, help_text="Référence unique du produit (optionnelle)")
+    est_en_promotion = models.BooleanField(default=False, help_text="Produit en promotion")
+    prix_promotionnel = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True, help_text="Prix promotionnel")
+    est_actif = models.BooleanField(default=True, help_text="Afficher ce produit")
+    ordre = models.IntegerField(default=0, help_text="Ordre d'affichage")
+    date_creation = models.DateTimeField(auto_now_add=True)
+    date_modification = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        ordering = ['ordre', '-date_creation']
+        verbose_name = 'Produit'
+        verbose_name_plural = 'Produits'
+    
+    def __str__(self):
+        return f"{self.nom} - {self.reference}"
+    
+    @property
+    def prix_actuel(self):
+        """Retourne le prix actuel (promotionnel ou normal)"""
+        if self.est_en_promotion and self.prix_promotionnel:
+            return self.prix_promotionnel
+        return self.prix
+    
+    @property
+    def economie(self):
+        """Calcule l'économie si le produit est en promotion"""
+        if self.est_en_promotion and self.prix_promotionnel:
+            return self.prix - self.prix_promotionnel
+        return 0
+
+
+class ProductImage(models.Model):
+    """Images supplémentaires pour les produits"""
+    
+    image = models.ImageField(upload_to='products/', 
+                             validators=[FileExtensionValidator(['jpg', 'jpeg', 'png', 'webp'])],
+                             help_text="Image supplémentaire du produit")
+    alt_text = models.CharField(max_length=100, blank=True, help_text="Texte alternatif pour l'image")
+    ordre = models.IntegerField(default=0, help_text="Ordre d'affichage")
+    date_creation = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        ordering = ['ordre']
+        verbose_name = 'Image Produit'
+        verbose_name_plural = 'Images Produits'
+    
+    def __str__(self):
+        return f"Image {self.id}"
 
 
 class CandidatureSpontanee(models.Model):

@@ -21,6 +21,10 @@ urlpatterns = [
     path('recrutement/', views.job_offers, name='job_offers'),
     path('recrutement/offre/<int:pk>/', views.job_offer_detail, name='job_offer_detail'),
     
+    # URLs Boutique/Marketplace
+    path('boutique/', views.boutique, name='boutique'),
+    path('boutique/produit/<int:pk>/', views.produit_detail, name='produit_detail'),
+    
     # URLs Admin personnalisées
     path('admin/dashboard/', admin_views.admin_dashboard, name='admin_dashboard'),
     path('admin/system-info/', admin_views.system_info, name='system_info'),

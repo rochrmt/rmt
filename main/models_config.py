@@ -6,20 +6,20 @@ class SiteConfiguration(models.Model):
     
     # Hero Section
     hero_titre = models.CharField(max_length=200, default="Transformez votre entreprise avec nos solutions IT")
-    hero_sous_titre = models.TextField(max_length=500, default="GLOBALT-IT vous accompagne dans votre transformation digitale")
+    hero_sous_titre = models.TextField(max_length=500, default="GLOBAL-IT vous accompagne dans votre transformation digitale")
     hero_image = models.ImageField(upload_to='config/', blank=True, null=True, 
                                  validators=[FileExtensionValidator(['jpg', 'jpeg', 'png', 'webp'])])
     
     # Section À propos
     about_titre = models.CharField(max_length=200, default="Notre mission")
     about_description = models.TextField(max_length=1000, 
-                                       default="Chez GLOBALT-IT, nous croyons que la technologie est un levier puissant pour transformer les entreprises.")
+                                       default="Chez GLOBAL-IT, nous croyons que la technologie est un levier puissant pour transformer les entreprises.")
     about_image = models.ImageField(upload_to='config/', blank=True, null=True,
                                   validators=[FileExtensionValidator(['jpg', 'jpeg', 'png', 'webp'])])
     
     # Contact
-    telephone = models.CharField(max_length=20, default="+33 1 23 45 67 89")
-    email = models.EmailField(default="contact@globalt-it.fr")
+    telephone = models.CharField(max_length=20, default="+236 72523840")
+    email = models.EmailField(default="info@global-it.ca")
     adresse = models.TextField(default="123 Rue de l'Innovation\n75000 Paris\nFrance")
     
     # Réseaux sociaux
@@ -29,9 +29,9 @@ class SiteConfiguration(models.Model):
     instagram_url = models.URLField(blank=True)
     
     # SEO
-    meta_title = models.CharField(max_length=60, default="GLOBALT-IT - Services Informatiques & Formations")
+    meta_title = models.CharField(max_length=60, default="GLOBAL-IT - Services Informatiques & Formations")
     meta_description = models.TextField(max_length=160, 
-                                       default="GLOBALT-IT : Services informatiques sur-mesure et formations professionnelles pour transformer votre entreprise.")
+                                       default="GLOBAL-IT : Services informatiques sur-mesure et formations professionnelles pour transformer votre entreprise.")
     
     # Configuration active
     active = models.BooleanField(default=True)

@@ -91,6 +91,97 @@
     </div>
 </section>
 
+<!-- News Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <h2 class="display-5 fw-bold mb-3">Actualités</h2>
+            <p class="text-muted">Les dernières nouvelles de Global IT</p>
+        </div>
+        
+        {% if news %}
+        <div class="row g-4">
+            {% for actualite in news %}
+            <div class="col-12 mb-5" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:100 }}">
+                <div class="row align-items-center">
+                    <div class="col-lg-6">
+                        {% if actualite.image %}
+                            <img src="{{ actualite.image.url }}" alt="{{ actualite.titre }}" class="img-fluid rounded shadow" style="height: 400px; object-fit: cover; width: 100%;">
+                        {% else %}
+                            <div class="d-flex align-items-center justify-content-center rounded shadow" style="height: 400px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                                <i class="fas fa-newspaper" style="font-size: 150px;"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="ps-lg-4">
+                            <small class="text-muted d-block mb-3">
+                                <i class="fas fa-calendar-alt me-1"></i>{{ actualite.date_publication|date:"d/m/Y" }}
+                            </small>
+                            <h3 class="display-6 fw-bold text-dark mb-4">{{ actualite.titre }}</h3>
+                            <p class="lead text-muted mb-4">{{ actualite.description_courte }}</p>
+                            {% if actualite.description|length > 100 %}
+                            <button type="button" class="btn btn-primary btn-lg" data-bs-toggle="modal" data-bs-target="#newsModal{{ actualite.id }}">
+                                Lire la suite
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Modal for full news content -->
+            {% if actualite.description|length > 100 %}
+            <div class="modal fade" id="newsModal{{ actualite.id }}" tabindex="-1" aria-labelledby="newsModal{{ actualite.id }}Label" aria-hidden="true">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="newsModal{{ actualite.id }}Label">{{ actualite.titre }}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            {% if actualite.image %}
+                            <div class="text-center mb-4">
+                                <img src="{{ actualite.image.url }}" alt="{{ actualite.titre }}" class="img-fluid rounded">
+                            </div>
+                            {% endif %}
+                            <div class="text-muted mb-3">
+                                <i class="fas fa-calendar-alt me-1"></i>Publié le {{ actualite.date_publication|date:"d/m/Y à H:i" }}
+                            </div>
+                            <div class="news-content">
+                                {{ actualite.description|linebreaks }}
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="row justify-content-center" data-aos="fade-up">
+            <div class="col-lg-8 text-center">
+                <div class="d-flex align-items-center justify-content-center rounded shadow mb-4" style="height: 400px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                    <i class="fas fa-newspaper" style="font-size: 150px;"></i>
+                </div>
+                <h3 class="display-6 fw-bold text-dark mb-3">Aucune actualité disponible pour le moment</h3>
+                <p class="lead text-muted">Revenez bientôt pour découvrir nos dernières actualités.</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Bouton Boutique -->
+    <div class="text-center mt-5" data-aos="fade-up" data-aos-delay="200">
+        <a href="{% url 'boutique' %}" class="btn btn-primary btn-lg px-5 py-3 rounded-pill shadow-lg">
+            <i class="fas fa-store me-2"></i>Voir notre boutique
+        </a>
+    </div>
+</section>
+
 <!-- Services Section -->
 <section class="py-5 bg-light-custom">
     <div class="container">
@@ -214,8 +305,8 @@
                     Nous vous répondrons dans les plus brefs délais !
                 </p>
                 <div class="contact-info">
-                    <p><i class="fas fa-phone me-3"></i>+236 72 77 08 08</p>
-                    <p><i class="fas fa-envelope me-3"></i>info@global-it.ca</p>
+                    <p><i class="fas fa-phone me-3"></i>{{ site_config.telephone }}</p>
+                    <p><i class="fas fa-envelope me-3"></i>{{ site_config.email }}</p>
                 </div>
             </div>
             <div class="col-lg-6" data-aos="fade-left">

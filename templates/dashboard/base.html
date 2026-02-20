@@ -36,6 +36,14 @@
                 </li>
 
                 <li class="nav-item">
+                    <a href="{% url 'dashboard:product_manager' %}"
+                        class="nav-link {% if request.resolver_match.url_name == 'product_manager' %}active{% endif %}">
+                        <i class="fas fa-store"></i>
+                        <span>Gestion des produits</span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
                     <a href="{% url 'dashboard:image_manager' %}"
                         class="nav-link {% if request.resolver_match.url_name == 'image_manager' %}active{% endif %}">
                         <i class="fas fa-images"></i>
@@ -72,6 +80,14 @@
                         class="nav-link {% if request.resolver_match.url_name == 'brand_manager' %}active{% endif %}">
                         <i class="fas fa-tags"></i>
                         <span>Gestion des marques</span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a href="{% url 'dashboard:news_manager' %}"
+                        class="nav-link {% if request.resolver_match.url_name == 'news_manager' %}active{% endif %}">
+                        <i class="fas fa-newspaper"></i>
+                        <span>Gestion des actualités</span>
                     </a>
                 </li>
 

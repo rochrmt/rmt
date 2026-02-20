@@ -17,10 +17,10 @@ from PIL import Image
 from io import BytesIO
 
 from .models import StaticImage, DashboardActivity, SiteSettings, ImageCategory
-from .forms import PartnerForm, BrandForm
+from .forms import PartnerForm, BrandForm, NewsForm, CategoryForm, ProductForm
 from main.models import (
-    Service, Formation, SiteConfiguration, CarouselImage, AboutImage, Partner, Brand,
-    OffreEmploi, Candidature, CandidatureSpontanee
+    Service, Formation, SiteConfiguration, CarouselImage, AboutImage, Partner, Brand, News,
+    OffreEmploi, Candidature, CandidatureSpontanee, Category, Product, ProductImage
 )
 from main.forms import OffreEmploiForm
 from .utils import (
@@ -1928,14 +1928,174 @@ def add_brand(request):
             except Exception as e:
                 messages.error(request, f'Erreur lors de l\'ajout: {str(e)}')
         else:
-            messages.error(request, 'Veuillez corriger les erreurs dans le formulaire.')
+            for field, errors in form.errors.items():
+                for error in errors:
+                    messages.error(request, f'{field}: {error}')
     else:
         form = BrandForm()
     
     context = {
         'form': form,
+        'title': 'Ajouter une marque',
+        'action': 'add'
     }
     return render(request, 'dashboard/add_brand.html', context)
+
+
+# --- Gestion des Actualités (News) ---
+
+@login_required
+def news_manager(request):
+    """Gestion des actualités"""
+    news = News.objects.all().order_by('-date_publication', 'ordre')
+    
+    # Statistiques
+    total_news = news.count()
+    active_news = news.filter(est_actif=True).count()
+    inactive_news = news.filter(est_actif=False).count()
+    
+    context = {
+        'news': news,
+        'total_news': total_news,
+        'active_news': active_news,
+        'inactive_news': inactive_news,
+    }
+    return render(request, 'dashboard/news_manager.html', context)
+
+
+@login_required
+def add_news(request):
+    """Ajouter une actualité"""
+    if request.method == 'POST':
+        form = NewsForm(request.POST, request.FILES)
+        if form.is_valid():
+            try:
+                news = form.save()
+                
+                # Logger l'activité
+                DashboardActivity.objects.create(
+                    user=request.user,
+                    action='create',
+                    object_type='News',
+                    object_id=news.id,
+                    description=f"Actualité créée: {news.titre}"
+                )
+                
+                messages.success(request, 'Actualité créée avec succès!')
+                return redirect('dashboard:news_manager')
+            except Exception as e:
+                messages.error(request, f'Erreur lors de la création: {str(e)}')
+        else:
+            for field, errors in form.errors.items():
+                for error in errors:
+                    messages.error(request, f'{field}: {error}')
+    else:
+        form = NewsForm()
+    
+    context = {
+        'form': form,
+        'title': 'Ajouter une actualité',
+        'action': 'add'
+    }
+    return render(request, 'dashboard/add_news.html', context)
+
+
+@login_required
+def edit_news(request, news_id):
+    """Modifier une actualité"""
+    news = get_object_or_404(News, id=news_id)
+    
+    if request.method == 'POST':
+        form = NewsForm(request.POST, request.FILES, instance=news)
+        if form.is_valid():
+            try:
+                news = form.save()
+                
+                # Logger l'activité
+                DashboardActivity.objects.create(
+                    user=request.user,
+                    action='update',
+                    object_type='News',
+                    object_id=news.id,
+                    description=f"Actualité modifiée: {news.titre}"
+                )
+                
+                messages.success(request, 'Actualité modifiée avec succès!')
+                return redirect('dashboard:news_manager')
+            except Exception as e:
+                messages.error(request, f'Erreur lors de la modification: {str(e)}')
+        else:
+            for field, errors in form.errors.items():
+                for error in errors:
+                    messages.error(request, f'{field}: {error}')
+    else:
+        form = NewsForm(instance=news)
+    
+    context = {
+        'form': form,
+        'title': 'Modifier l\'actualité',
+        'action': 'edit',
+        'news': news
+    }
+    return render(request, 'dashboard/edit_news.html', context)
+
+
+@login_required
+def delete_news(request, news_id):
+    """Supprimer une actualité"""
+    news = get_object_or_404(News, id=news_id)
+    
+    if request.method == 'POST':
+        try:
+            titre = news.titre
+            
+            # Supprimer l'image
+            if news.image:
+                news.image.delete()
+            
+            # Supprimer l'objet
+            news.delete()
+            
+            # Logger l'activité
+            DashboardActivity.objects.create(
+                user=request.user,
+                action='delete',
+                object_type='News',
+                object_id=news_id,
+                description=f"Actualité supprimée: {titre}"
+            )
+            
+            messages.success(request, 'Actualité supprimée avec succès!')
+        except Exception as e:
+            messages.error(request, f'Erreur lors de la suppression: {str(e)}')
+    
+    return redirect('dashboard:news_manager')
+
+
+@login_required
+def toggle_news_status(request, news_id):
+    """Activer/désactiver une actualité"""
+    news = get_object_or_404(News, id=news_id)
+    
+    if request.method == 'POST':
+        try:
+            news.est_actif = not news.est_actif
+            news.save()
+            
+            # Logger l'activité
+            DashboardActivity.objects.create(
+                user=request.user,
+                action='toggle',
+                object_type='News',
+                object_id=news.id,
+                description=f"Actualité {'activée' if news.est_actif else 'désactivée'}: {news.titre}"
+            )
+            
+            messages.success(request, f"Actualité {'activée' if news.est_actif else 'désactivée'}!")
+        except Exception as e:
+            messages.error(request, f'Erreur: {str(e)}')
+    
+    return redirect('dashboard:news_manager')
 
 
 @login_required
@@ -2057,6 +2217,265 @@ def recruitment_manager(request):
         )
     }
     return render(request, 'dashboard/recruitment_manager.html', context)
+
+
+# --- Gestion de la Boutique ---
+
+@login_required
+def product_manager(request):
+    """Tableau de bord pour la gestion des produits"""
+    categories = Category.objects.all().order_by('ordre', 'nom')
+    products = Product.objects.all().order_by('-date_creation')
+    
+    context = {
+        'categories': categories,
+        'products': products,
+        'total_categories': categories.count(),
+        'total_products': products.count(),
+        'active_products': products.filter(est_actif=True).count(),
+        'products_in_stock': products.filter(stock__gt=0).count(),
+    }
+    return render(request, 'dashboard/product_manager.html', context)
+
+
+@login_required
+def add_category(request):
+    """Ajouter une catégorie"""
+    if request.method == 'POST':
+        form = CategoryForm(request.POST, request.FILES)
+        if form.is_valid():
+            try:
+                category = form.save()
+                
+                # Logger l'activité
+                DashboardActivity.objects.create(
+                    user=request.user,
+                    action='create',
+                    object_type='Category',
+                    object_id=category.id,
+                    description=f"Catégorie créée: {category.nom}"
+                )
+                
+                messages.success(request, 'Catégorie créée avec succès!')
+                return redirect('dashboard:product_manager')
+            except Exception as e:
+                messages.error(request, f'Erreur lors de la création: {str(e)}')
+        else:
+            messages.error(request, 'Veuillez corriger les erreurs dans le formulaire.')
+    else:
+        form = CategoryForm()
+    
+    context = {
+        'form': form,
+        'action': 'Ajouter',
+    }
+    return render(request, 'dashboard/category_form.html', context)
+
+
+@login_required
+def edit_category(request, category_id):
+    """Modifier une catégorie"""
+    category = get_object_or_404(Category, id=category_id)
+    
+    if request.method == 'POST':
+        form = CategoryForm(request.POST, request.FILES, instance=category)
+        if form.is_valid():
+            try:
+                # Gérer le remplacement de l'image
+                if request.FILES.get('image') and category.image:
+                    category.image.delete()
+                
+                category = form.save()
+                
+                # Logger l'activité
+                DashboardActivity.objects.create(
+                    user=request.user,
+                    action='update',
+                    object_type='Category',
+                    object_id=category.id,
+                    description=f"Catégorie modifiée: {category.nom}"
+                )
+                
+                messages.success(request, 'Catégorie modifiée avec succès!')
+                return redirect('dashboard:product_manager')
+            except Exception as e:
+                messages.error(request, f'Erreur lors de la modification: {str(e)}')
+        else:
+            messages.error(request, 'Veuillez corriger les erreurs dans le formulaire.')
+    else:
+        form = CategoryForm(instance=category)
+    
+    context = {
+        'form': form,
+        'category': category,
+        'action': 'Modifier',
+    }
+    return render(request, 'dashboard/category_form.html', context)
+
+
+@login_required
+def delete_category(request, category_id):
+    """Supprimer une catégorie"""
+    category = get_object_or_404(Category, id=category_id)
+    
+    if request.method == 'POST':
+        try:
+            nom = category.nom
+            
+            # Supprimer l'image
+            if category.image:
+                category.image.delete()
+            
+            # Supprimer l'objet
+            category.delete()
+            
+            # Logger l'activité
+            DashboardActivity.objects.create(
+                user=request.user,
+                action='delete',
+                object_type='Category',
+                object_id=category_id,
+                description=f"Catégorie supprimée: {nom}"
+            )
+            
+            messages.success(request, 'Catégorie supprimée avec succès!')
+        except Exception as e:
+            messages.error(request, f'Erreur lors de la suppression: {str(e)}')
+    
+    return redirect('dashboard:product_manager')
+
+
+@login_required
+def add_product(request):
+    """Ajouter un produit"""
+    if request.method == 'POST':
+        form = ProductForm(request.POST, request.FILES)
+        if form.is_valid():
+            try:
+                product = form.save()
+                
+                # Logger l'activité
+                DashboardActivity.objects.create(
+                    user=request.user,
+                    action='create',
+                    object_type='Product',
+                    object_id=product.id,
+                    description=f"Produit créé: {product.nom}"
+                )
+                
+                messages.success(request, 'Produit créé avec succès!')
+                return redirect('dashboard:product_manager')
+            except Exception as e:
+                messages.error(request, f'Erreur lors de la création: {str(e)}')
+        else:
+            messages.error(request, 'Veuillez corriger les erreurs dans le formulaire.')
+    else:
+        form = ProductForm()
+    
+    context = {
+        'form': form,
+        'action': 'Ajouter',
+    }
+    return render(request, 'dashboard/product_form.html', context)
+
+
+@login_required
+def edit_product(request, product_id):
+    """Modifier un produit"""
+    product = get_object_or_404(Product, id=product_id)
+    
+    if request.method == 'POST':
+        form = ProductForm(request.POST, request.FILES, instance=product)
+        if form.is_valid():
+            try:
+                # Gérer le remplacement de l'image
+                if request.FILES.get('image_principale') and product.image_principale:
+                    product.image_principale.delete()
+                
+                product = form.save()
+                
+                # Logger l'activité
+                DashboardActivity.objects.create(
+                    user=request.user,
+                    action='update',
+                    object_type='Product',
+                    object_id=product.id,
+                    description=f"Produit modifié: {product.nom}"
+                )
+                
+                messages.success(request, 'Produit modifié avec succès!')
+                return redirect('dashboard:product_manager')
+            except Exception as e:
+                messages.error(request, f'Erreur lors de la modification: {str(e)}')
+        else:
+            messages.error(request, 'Veuillez corriger les erreurs dans le formulaire.')
+    else:
+        form = ProductForm(instance=product)
+    
+    context = {
+        'form': form,
+        'product': product,
+        'action': 'Modifier',
+    }
+    return render(request, 'dashboard/product_form.html', context)
+
+
+@login_required
+def delete_product(request, product_id):
+    """Supprimer un produit"""
+    product = get_object_or_404(Product, id=product_id)
+    
+    if request.method == 'POST':
+        try:
+            nom = product.nom
+            
+            # Supprimer l'image principale
+            if product.image_principale:
+                product.image_principale.delete()
+            
+            # Supprimer l'objet
+            product.delete()
+            
+            # Logger l'activité
+            DashboardActivity.objects.create(
+                user=request.user,
+                action='delete',
+                object_type='Product',
+                object_id=product_id,
+                description=f"Produit supprimé: {nom}"
+            )
+            
+            messages.success(request, 'Produit supprimé avec succès!')
+        except Exception as e:
+            messages.error(request, f'Erreur lors de la suppression: {str(e)}')
+    
+    return redirect('dashboard:product_manager')
+
+
+@login_required
+def toggle_product_status(request, product_id):
+    """Activer/désactiver un produit"""
+    product = get_object_or_404(Product, id=product_id)
+    
+    if request.method == 'POST':
+        try:
+            product.est_actif = not product.est_actif
+            product.save()
+            
+            # Logger l'activité
+            DashboardActivity.objects.create(
+                user=request.user,
+                action='toggle',
+                object_type='Product',
+                object_id=product.id,
+                description=f"Produit {'activé' if product.est_actif else 'désactivé'}: {product.nom}"
+            )
+            
+            messages.success(request, f"Produit {'activé' if product.est_actif else 'désactivé'}!")
+        except Exception as e:
+            messages.error(request, f'Erreur: {str(e)}')
+    
+    return redirect('dashboard:product_manager')
 
 
 @login_required

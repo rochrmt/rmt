@@ -61,13 +61,13 @@ candidature spontanée.{% endblock %}
                             </p>
                             {% if offer.salaire_min or offer.salaire_max %}
                             <p class="mb-2">
-                                <i class="fas fa-euro-sign text-primary me-2"></i>
+                                <i class="fas fa-money-bill-wave text-primary me-2"></i>
                                 {% if offer.salaire_min and offer.salaire_max %}
-                                {{ offer.salaire_min }} - {{ offer.salaire_max }} €
+                                {{ offer.salaire_min }} - {{ offer.salaire_max }} FCFA
                                 {% elif offer.salaire_min %}
-                                À partir de {{ offer.salaire_min }} €
+                                À partir de {{ offer.salaire_min }} FCFA
                                 {% else %}
-                                Jusqu'à {{ offer.salaire_max }} €
+                                Jusqu'à {{ offer.salaire_max }} FCFA
                                 {% endif %}
                             </p>
                             {% endif %}

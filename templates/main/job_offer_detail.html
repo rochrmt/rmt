@@ -110,13 +110,13 @@
                             {% endif %}
                             {% if job_offer.salaire_min or job_offer.salaire_max %}
                             <p class="mb-2">
-                                <strong><i class="fas fa-euro-sign me-2"></i>Rémunération:</strong><br>
+                                <strong><i class="fas fa-money-bill-wave me-2"></i>Rémunération:</strong><br>
                                 {% if job_offer.salaire_min and job_offer.salaire_max %}
-                                {{ job_offer.salaire_min }} - {{ job_offer.salaire_max }} €
+                                {{ job_offer.salaire_min }} - {{ job_offer.salaire_max }} FCFA
                                 {% elif job_offer.salaire_min %}
-                                À partir de {{ job_offer.salaire_min }} €
+                                À partir de {{ job_offer.salaire_min }} FCFA
                                 {% else %}
-                                Jusqu'à {{ job_offer.salaire_max }} €
+                                Jusqu'à {{ job_offer.salaire_max }} FCFA
                                 {% endif %}
                             </p>
                             {% endif %}

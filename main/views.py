@@ -4,7 +4,7 @@ from django.contrib import messages
 from django.core.mail import send_mail
 from django.conf import settings
 from django.utils import timezone
-from .models import Service, Formation, Contact, CarouselImage, AboutImage, CustomerReview, Partner, Brand
+from .models import Service, Formation, Contact, CarouselImage, AboutImage, CustomerReview, Partner, Brand, News, Category, Product
 from .forms import QuickContactForm, ContactForm
 
 
@@ -12,6 +12,7 @@ def home(request):
     services = Service.objects.filter(est_actif=True)[:6]
     formations = Formation.objects.filter(disponible=True)[:3]
     carousel_images = CarouselImage.objects.filter(est_actif=True).order_by('ordre')
+    news = News.objects.filter(est_actif=True).order_by('-date_publication', 'ordre')[:2]  # 2 dernières actualités actives
     
     if request.method == 'POST':
         quick_form = QuickContactForm(request.POST)
@@ -46,6 +47,7 @@ def home(request):
         'formations': formations,
         'carousel_images': carousel_images,
         'quick_form': quick_form,
+        'news': news,  # Ajout des actualités
     }
     return render(request, 'main/home.html', context)
 
@@ -235,6 +237,58 @@ def job_offer_detail(request, pk):
         'autres_offres': autres_offres,
     }
     return render(request, 'main/job_offer_detail.html', context)
+
+
+def boutique(request):
+    """Page de la boutique/marketplace"""
+    categories = Category.objects.filter(est_actif=True).order_by('ordre', 'nom')
+    
+    # Filtrer par catégorie si spécifiée
+    categorie_id = request.GET.get('categorie')
+    if categorie_id:
+        products = Product.objects.filter(categorie_id=categorie_id, est_actif=True)
+    else:
+        products = Product.objects.filter(est_actif=True)
+    
+    # Recherche par nom de produit
+    search_query = request.GET.get('q')
+    if search_query:
+        products = products.filter(nom__icontains=search_query)
+    
+    # Produits en promotion
+    produits_en_promotion = products.filter(est_en_promotion=True, est_actif=True)
+    
+    # Obtenir la catégorie sélectionnée pour l'affichage
+    selected_categorie = None
+    if categorie_id:
+        selected_categorie = categories.filter(id=categorie_id).first()
+    
+    context = {
+        'categories': categories,
+        'products': products,
+        'produits_en_promotion': produits_en_promotion,
+        'selected_category': categorie_id,
+        'selected_categorie': selected_categorie,
+        'search_query': search_query,
+    }
+    return render(request, 'main/boutique.html', context)
+
+
+def produit_detail(request, pk):
+    """Page de détail d'un produit"""
+    produit = get_object_or_404(Product, pk=pk, est_actif=True)
+    
+    # Produits similaires dans la même catégorie
+    produits_similaires = Product.objects.filter(
+        categorie=produit.categorie,
+        est_actif=True
+    ).exclude(pk=pk)[:4]
+    
+    context = {
+        'produit': produit,
+        'produits_similaires': produits_similaires,
+    }
+    return render(request, 'main/produit_detail.html', context)
 
 
 
